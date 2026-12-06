@@ -3,7 +3,7 @@
   "version": "0.3.1",
   "description": "Styles (themes) for websites: several independent style groups (color, corners, fonts…), each with options, a default, System following the device and a remembered choice, applied before the first paint.",
   "private": false,
-  "license": "SEE LICENSE IN LICENCA.md",
+  "license": "SEE LICENSE IN LICENSE.md",
   "author": "Sharadox <contact@sharadox.com>",
   "type": "module",
   "exports": {
@@ -22,9 +22,8 @@
   },
   "files": [
     "distribution",
-    "LICENCA.md",
     "LICENSE.md",
-    "NOTICE.md",
+    "source/license",
     "llms.txt",
     "CHANGELOG.md"
   ],
