@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/style-web-library`, newest first.
 
+## 0.3.2
+
+License hub layout (LICENSE.md, texts in source/license), AGENTS.md, flat workspace paths, verb-named scripts and changelog entries for every version; no change to the code.
+
 ## 0.3.1
 
 Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
