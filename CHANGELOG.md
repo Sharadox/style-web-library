@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/style-web-library`, newest first.
 
+## 0.3.3
+
+Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
+
 ## 0.3.2
 
 License hub layout (LICENSE.md, texts in source/license), AGENTS.md, flat workspace paths, verb-named scripts and changelog entries for every version; no change to the code.
