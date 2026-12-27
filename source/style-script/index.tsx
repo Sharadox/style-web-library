@@ -16,16 +16,19 @@ export function styleScript(configuration: StyleConfiguration): string {
 /**
  * Put in `<head>` (and add `suppressHydrationWarning` to `<html>`): the CSS custom properties of every style, and
  * the script that picks each group's style before the first paint, and `StyleKeeper`, which picks it again when a
- * navigation replaces `<html>` (for example switching language).
+ * navigation replaces `<html>` (for example switching language). Under a nonce-based Content-Security-Policy, pass
+ * the request's `nonce`: it goes on the inline `<style>` and `<script>` (without one they carry no attribute).
  *
  * @example
  * <html lang="en" suppressHydrationWarning><head><StyleScript configuration={STYLES} /></head>…</html>
+ * @example
+ * <head><StyleScript configuration={STYLES} nonce={(await headers()).get("x-nonce") ?? undefined} /></head>
  */
-export function StyleScript({ configuration }: StyleScriptProperties) {
+export function StyleScript({ configuration, nonce }: StyleScriptProperties) {
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: styleSheet(configuration) }} />
-      <script dangerouslySetInnerHTML={{ __html: styleScript(configuration) }} />
+      <style nonce={nonce} dangerouslySetInnerHTML={{ __html: styleSheet(configuration) }} />
+      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: styleScript(configuration) }} />
       <StyleKeeper groups={styleApplyData(configuration)} />
     </>
   );
