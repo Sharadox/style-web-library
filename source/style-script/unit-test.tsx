@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { applyStyles, styleApplyData } from "@sharadox/style-web-library/apply";
 import { StyleScript, styleScript } from "@sharadox/style-web-library/style-script";
+import { styleSheet } from "@sharadox/style-web-library/style-sheet";
 import { useStyle } from "@sharadox/style-web-library/use-style";
 import { STYLES, SYSTEM_STYLES } from "@sharadox/style-web-library/test-fixture";
 import type { StyleConfiguration } from "@sharadox/style-web-library/definition/type";
@@ -86,6 +87,16 @@ describe("the inline script", () => {
   test("StyleScript renders the style sheet and the script", () => {
     const html = renderToStaticMarkup(<StyleScript configuration={STYLES} />);
     expect(html).toMatch(/^<style>:root\{--background:#000.*<\/style><script>\(function\(\)\{var apply=.*<\/script>$/s);
+  });
+
+  test("StyleScript puts the nonce on the style sheet and the script, and nothing without one", () => {
+    const html = renderToStaticMarkup(<StyleScript configuration={STYLES} nonce="abc123" />);
+    expect(html).toMatch(
+      /^<style nonce="abc123">:root\{.*<\/style><script nonce="abc123">\(function\(\)\{.*<\/script>$/s,
+    );
+    expect(renderToStaticMarkup(<StyleScript configuration={STYLES} />)).toBe(
+      `<style>${styleSheet(STYLES)}</style><script>${styleScript(STYLES)}</script>`,
+    );
   });
 });
 
