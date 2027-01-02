@@ -1,0 +1,500 @@
+{
+  "name": "@sharadox/style-web-library",
+  "description": "Styles (themes) for websites: several independent style groups (color, corners, fonts…), each with options, a default, System following the device and a remembered choice, applied before the first paint.",
+  "homepage": "https://sharadox.com/en/documentation/style-web-library",
+  "install": "pnpm add @sharadox/style-web-library",
+  "guide": "Styles (what other projects call themes) for websites, with **several independent style groups at once**: color (Black, White, Midnight…), corners (sharp, rounded), font family, and so on. Each group has its own options, its default, an optional **System** choice that follows the device's light or dark setting, and a remembered manual choice. Everything is applied before the first paint, so the page never flashes the wrong style.\n\n## Use\n\n```ts\n// content/style.ts\nimport { defineStyles } from \"@sharadox/style-web-library/definition\";\n\nexport const STYLES = defineStyles({\n  groups: [\n    {\n      name: \"color\",\n      defaultChoice: \"black\", // or \"system\" to follow the device\n      systemDefaults: { dark: \"black\", light: \"white\" },\n      options: [\n        { name: \"black\", scheme: \"dark\", palette: { background: \"#000\", foreground: \"#fff\" } },\n        { name: \"white\", scheme: \"light\", palette: { background: \"#fff\", foreground: \"#000\" } },\n      ],\n    },\n    {\n      name: \"corner\",\n      defaultChoice: \"rounded\",\n      options: [\n        { name: \"sharp\", palette: { radius: \"0\" } },\n        { name: \"rounded\", palette: { radius: \"12px\" } },\n      ],\n    },\n  ],\n});\n```\n\n```tsx\n// src/app/[locale]/layout.tsx: every option's CSS variables, and the no-flash script\n<html lang={lang} suppressHydrationWarning>\n  <head><StyleScript configuration={STYLES} /></head>\n```\n\n```tsx\n// A switch for one group\nconst { choice, choices, choose } = useStyle(STYLES, \"color\");\nchoices.map((entry) => (\n  <button role=\"radio\" aria-checked={choice === entry.name} onClick={() => choose(entry.name)}>\n    …\n  </button>\n));\n```\n\nCSS uses each palette's keys as variables (`var(--background)`, `var(--radius)`). The `<html>` element carries `data-style-<group>` (the option in use) and `data-style-<group>-choice` (the visitor's choice).\n\n## Sass helpers\n\n`style-helper` is a Sass module with no CSS of its own: the easing every site uses (`$ease`), a breakpoint mixin (`below`), the text color at a share of its strength (`tint`), a scroll-driven entrance (`on-scroll`) and the entrance skip after an in-place switch (`skip-entrance`). The Sharadox library build, test and Next.js configurations put this package's `distribution` on the Sass load path, so:\n\n```scss\n@use \"style-helper\" as *;\n\n.title {\n  @include on-scroll(rise);\n  @include below(720px) {\n    font-size: 2rem;\n  }\n}\n```\n\nA site library forwards it from its own tokens (`@forward \"style-helper\";`), so its components keep one `@use \"style/token\" as *;`.",
+  "modules": [
+    {
+      "name": "apply",
+      "summary": "",
+      "exports": [
+        {
+          "name": "styleApplyData",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/apply",
+          "signatures": ["styleApplyData(configuration: StyleConfiguration): StyleGroupData[]"],
+          "summary": "The configuration reduced to what `applyStyles` needs.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "applyStyles",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/apply",
+          "signatures": ["applyStyles(groups: StyleGroupData[], only?: string, choice?: string): void"],
+          "summary": "Writes each group's option to `<html>` (`data-style-<group>` and `data-style-<group>-choice`), and CSS\n`color-scheme` for groups with schemes. With `only` and `choice`, applies that choice to that group; otherwise\nevery group's remembered choice (or its default). It is self-contained on purpose: the inline script in\n`<head>` embeds its source, so the page never shows the wrong style before scripts load.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "StyleGroupData",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/apply/type",
+          "signatures": ["interface StyleGroupData"],
+          "summary": "One group reduced to what `applyStyles` needs; plain data, so it can be embedded in the inline script.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "storageKey",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "defaultChoice",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "options",
+              "type": "Record<string, ColorScheme | null>",
+              "optional": false,
+              "summary": "Option name → its scheme, or null when the group has no schemes.",
+              "default": ""
+            },
+            {
+              "name": "systemDefaults",
+              "type": "Record<ColorScheme, string> | null",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "fallbackScheme",
+              "type": "ColorScheme",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "definition",
+      "summary": "",
+      "exports": [
+        {
+          "name": "SYSTEM_STYLE",
+          "kind": "constant",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": ["SYSTEM_STYLE: \"system\""],
+          "summary": "The choice that follows the device's light or dark setting.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "styleAttribute",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": ["styleAttribute(group: string): string"],
+          "summary": "`<html>` attribute holding a group's option in use, for CSS: `[data-style-color=\"black\"]`.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "styleChoiceAttribute",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": ["styleChoiceAttribute(group: string): string"],
+          "summary": "`<html>` attribute holding a group's choice (\"system\" or an option), for switches.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "styleStorageKey",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": ["styleStorageKey(group: StyleGroup): string"],
+          "summary": "Where a group's manual choice is remembered.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "findOption",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": ["findOption(group: StyleGroup, name: string): StyleOption | undefined"],
+          "summary": "Finds an option of a group by name.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "findGroup",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": ["findGroup(configuration: StyleConfiguration, name: string): StyleGroup | undefined"],
+          "summary": "Finds a group by name.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "defineStyles",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": ["defineStyles(configuration: Configuration): Configuration"],
+          "summary": "Checks a style configuration and returns it: groups and options are unique, defaults name real options, and\n\"system\" is only used by groups whose options have schemes and `systemDefaults`.",
+          "examples": [
+            "export const STYLES = defineStyles({ groups: [{ name: \"color\", defaultChoice: \"black\", options: [...], systemDefaults: { dark: \"black\", light: \"white\" } }] });"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "resolveOption",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/definition",
+          "signatures": [
+            "resolveOption(group: StyleGroup, choice: string, systemScheme: ColorScheme | undefined): StyleOption"
+          ],
+          "summary": "The option shown for a choice: the chosen option, or for \"system\" (and unknown names, which fall back to the\ngroup's default) the option for the device's scheme.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ColorScheme",
+          "kind": "type",
+          "import": "@sharadox/style-web-library/definition/type",
+          "signatures": ["type ColorScheme = \"dark\" | \"light\""],
+          "summary": "Whether a style is dark or light; the device's preference (`prefers-color-scheme`) is one of these.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "StyleOption",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/definition/type",
+          "signatures": ["interface StyleOption"],
+          "summary": "One option of a style group, for example the color style \"black\" or the corner style \"rounded\".",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "Lower-case identifier, stored and written to `<html data-style-<group>>`.",
+              "default": ""
+            },
+            {
+              "name": "scheme",
+              "type": "ColorScheme",
+              "optional": true,
+              "summary": "For color-like groups: the option's scheme, which also sets CSS `color-scheme`.",
+              "default": ""
+            },
+            {
+              "name": "palette",
+              "type": "Readonly<Record<string, string>>",
+              "optional": false,
+              "summary": "CSS custom properties without the leading dashes: `{ background: \"#000\" }` → `--background: #000`.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "StyleGroup",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/definition/type",
+          "signatures": ["interface StyleGroup"],
+          "summary": "An independent style group: its own options, default, remembered choice and `<html>` attribute. A site can\nhave several at once (color, corner, font family…).",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "Lower-case identifier, for example \"color\"; the attribute is `data-style-<name>`.",
+              "default": ""
+            },
+            {
+              "name": "options",
+              "type": "readonly StyleOption[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "defaultChoice",
+              "type": "string",
+              "optional": false,
+              "summary": "The choice before the visitor picks one: an option name, or \"system\" (follow the device), which needs the\noptions to have schemes and `systemDefaults`.",
+              "default": ""
+            },
+            {
+              "name": "systemDefaults",
+              "type": "Readonly<Record<ColorScheme, string>>",
+              "optional": true,
+              "summary": "The option \"system\" uses for each scheme.",
+              "default": ""
+            },
+            {
+              "name": "fallbackScheme",
+              "type": "ColorScheme",
+              "optional": true,
+              "summary": "The scheme assumed when the device's preference is unknown; \"dark\" by default.",
+              "default": ""
+            },
+            {
+              "name": "storageKey",
+              "type": "string",
+              "optional": true,
+              "summary": "Browser storage key that remembers a manual choice; `style-<name>` by default.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "StyleConfiguration",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/definition/type",
+          "signatures": ["interface StyleConfiguration"],
+          "summary": "Every style group of a site.",
+          "examples": [],
+          "members": [
+            {
+              "name": "groups",
+              "type": "readonly StyleGroup[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "style-choice",
+      "summary": "",
+      "exports": [
+        {
+          "name": "styleChoices",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/style-choice",
+          "signatures": ["styleChoices(group: StyleGroup): StyleChoice[]"],
+          "summary": "The entries of a group's switch, in display order. Groups with schemes put light options first, \"system\" in the\nmiddle and dark options last; other groups list their options in order.",
+          "examples": ["styleChoices(colorGroup).map((choice) => choice.name); // [\"white\", \"system\", \"black\"]"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "StyleChoice",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/style-choice/type",
+          "signatures": ["interface StyleChoice"],
+          "summary": "One entry of a style switch: \"system\" or an option, with its scheme for icons.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "kind",
+              "type": "\"system\" | \"option\"",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "scheme",
+              "type": "ColorScheme",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "style-keeper",
+      "summary": "",
+      "exports": [
+        {
+          "name": "StyleKeeper",
+          "kind": "component",
+          "import": "@sharadox/style-web-library/style-keeper",
+          "signatures": ["StyleKeeper(properties: StyleKeeperProperties): null"],
+          "summary": "Applies every group's remembered style again whenever it mounts, before the browser paints. Navigating between\npages with different root layout parameters (for example `/en` → `/pt`) replaces `<html>`, which drops the\nattributes the inline script set on the first load; this puts them back without a flash. `StyleScript` renders it.",
+          "examples": ["<StyleKeeper groups={styleApplyData(STYLES)} />"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "StyleKeeperProperties",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/style-keeper/type",
+          "signatures": ["interface StyleKeeperProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "groups",
+              "type": "StyleGroupData[]",
+              "optional": false,
+              "summary": "The style groups, from `styleApplyData(configuration)`.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "style-script",
+      "summary": "",
+      "exports": [
+        {
+          "name": "styleScript",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/style-script",
+          "signatures": ["styleScript(configuration: StyleConfiguration): string"],
+          "summary": "The inline script: applies every group's remembered style before the first paint, then follows the device (for\ngroups on \"system\") and other tabs while the page is open.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "StyleScript",
+          "kind": "component",
+          "import": "@sharadox/style-web-library/style-script",
+          "signatures": ["StyleScript(properties: StyleScriptProperties): Element"],
+          "summary": "Put in `<head>` (and add `suppressHydrationWarning` to `<html>`): the CSS custom properties of every style, and\nthe script that picks each group's style before the first paint, and `StyleKeeper`, which picks it again when a\nnavigation replaces `<html>` (for example switching language). Under a nonce-based Content-Security-Policy, pass\nthe request's `nonce`: it goes on the inline `<style>` and `<script>` (without one they carry no attribute).",
+          "examples": [
+            "<html lang=\"en\" suppressHydrationWarning><head><StyleScript configuration={STYLES} /></head>…</html>",
+            "<head><StyleScript configuration={STYLES} nonce={(await headers()).get(\"x-nonce\") ?? undefined} /></head>"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "StyleScriptProperties",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/style-script/type",
+          "signatures": ["interface StyleScriptProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "configuration",
+              "type": "StyleConfiguration",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "nonce",
+              "type": "string",
+              "optional": true,
+              "summary": "The request's Content-Security-Policy nonce, put on the inline `<style>` and `<script>`.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "style-sheet",
+      "summary": "",
+      "exports": [
+        {
+          "name": "styleSheet",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/style-sheet",
+          "signatures": ["styleSheet(configuration: StyleConfiguration): string"],
+          "summary": "The CSS of every style group, from the configuration alone: each option under `:root[data-style-<group>=\"…\"]`,\nplus each group's starting option on `:root` for the moment before the inline script runs (or when scripts are\noff). A group that starts on \"system\" follows the device with a media query until then.",
+          "examples": [
+            "styleSheet(STYLES); // \":root{--background:#000;color-scheme:dark}\\n:root[data-style-color=\\\"black\\\"]{…}\""
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "use-style",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useStyle",
+          "kind": "function",
+          "import": "@sharadox/style-web-library/use-style",
+          "signatures": ["useStyle(configuration: StyleConfiguration, groupName: string): StyleState"],
+          "summary": "A style group's choice and the option in use, kept in sync with `<html>`; `choose` remembers a new choice\n(choosing the group's default forgets it).",
+          "examples": ["const { choice, choices, choose } = useStyle(STYLES, \"color\");"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "StyleState",
+          "kind": "interface",
+          "import": "@sharadox/style-web-library/use-style/type",
+          "signatures": ["interface StyleState"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "choice",
+              "type": "string",
+              "optional": false,
+              "summary": "What the visitor picked: \"system\" or an option name.",
+              "default": ""
+            },
+            {
+              "name": "style",
+              "type": "string",
+              "optional": false,
+              "summary": "The option in use right now. On the server and before hydration it is the group's starting option.",
+              "default": ""
+            },
+            {
+              "name": "choices",
+              "type": "StyleChoice[]",
+              "optional": false,
+              "summary": "The switch's entries in display order.",
+              "default": ""
+            },
+            {
+              "name": "choose",
+              "type": "(choice: string) => void",
+              "optional": false,
+              "summary": "Picks an option (or \"system\"), remembers it and applies it at once.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}

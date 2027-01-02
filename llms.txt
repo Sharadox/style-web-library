@@ -1,17 +1,127 @@
 # @sharadox/style-web-library
 
-> Multi-group styles (themes) for React/Next.js: each group (color, corner, font…) has options with CSS-variable palettes, a default, optional "system" (prefers-color-scheme), and a remembered choice; applied pre-paint.
+> Styles (themes) for websites: several independent style groups (color, corners, fonts…), each with options, a default, System following the device and a remembered choice, applied before the first paint.
 
-- defineStyles({ groups: [{ name, defaultChoice, options: [{ name, scheme?, palette }], systemDefaults?: { dark, light }, fallbackScheme?, storageKey? }] }) from `/definition` (validates)
-- <StyleScript configuration={STYLES} /> in <head>, with <html suppressHydrationWarning>
-- useStyle(STYLES, "color") → { choice, style, choices, choose } ("use client")
-- styleChoices(group): order light options, "system", dark options (for switches)
-- html attributes: data-style-<group>, data-style-<group>-choice; color-scheme set for groups with schemes
-- Storage: localStorage "style-<group>" (or storageKey); choosing the default removes it
-- /style-choice: styleChoices(group): a group's switch entries in display order (light, system, dark)
-- /style-script: styleScript and StyleScript: the inline script that applies remembered styles before the first paint; StyleScript({ configuration, nonce? }) puts nonce on its inline <style> and <script> (nonce-based CSP)
-- /use-style: useStyle(group): a group's choice and option in use, with choose()
-- /style-sheet: styleSheet(groups): the CSS of every style group
-- License: Sharadox Open Source License 0.3.0
-- /style-keeper StyleKeeper({ groups }) client component re-applying remembered styles on mount (rendered by StyleScript; fixes styles lost when a navigation replaces <html>, e.g. switching locale)
-- `style-helper` (Sass, not JavaScript): `@use "style-helper" as *;` gives $ease, below($width) {…}, tint($amount), on-scroll($keyframes, $range?), skip-entrance($durations...). No CSS of its own. Found through the Sass load path the Sharadox library build, vitest and Next.js configurations add (node_modules/@sharadox/style-web-library/distribution); site libraries `@forward` it from their tokens
+Full documentation: https://sharadox.com/en/documentation/style-web-library
+
+Styles (what other projects call themes) for websites, with **several independent style groups at once**: color (Black, White, Midnight…), corners (sharp, rounded), font family, and so on. Each group has its own options, its default, an optional **System** choice that follows the device's light or dark setting, and a remembered manual choice. Everything is applied before the first paint, so the page never flashes the wrong style.
+
+## Use
+
+```ts
+// content/style.ts
+import { defineStyles } from "@sharadox/style-web-library/definition";
+
+export const STYLES = defineStyles({
+  groups: [
+    {
+      name: "color",
+      defaultChoice: "black", // or "system" to follow the device
+      systemDefaults: { dark: "black", light: "white" },
+      options: [
+        { name: "black", scheme: "dark", palette: { background: "#000", foreground: "#fff" } },
+        { name: "white", scheme: "light", palette: { background: "#fff", foreground: "#000" } },
+      ],
+    },
+    {
+      name: "corner",
+      defaultChoice: "rounded",
+      options: [
+        { name: "sharp", palette: { radius: "0" } },
+        { name: "rounded", palette: { radius: "12px" } },
+      ],
+    },
+  ],
+});
+```
+
+```tsx
+// src/app/[locale]/layout.tsx: every option's CSS variables, and the no-flash script
+<html lang={lang} suppressHydrationWarning>
+  <head><StyleScript configuration={STYLES} /></head>
+```
+
+```tsx
+// A switch for one group
+const { choice, choices, choose } = useStyle(STYLES, "color");
+choices.map((entry) => (
+  <button role="radio" aria-checked={choice === entry.name} onClick={() => choose(entry.name)}>
+    …
+  </button>
+));
+```
+
+CSS uses each palette's keys as variables (`var(--background)`, `var(--radius)`). The `<html>` element carries `data-style-<group>` (the option in use) and `data-style-<group>-choice` (the visitor's choice).
+
+## Sass helpers
+
+`style-helper` is a Sass module with no CSS of its own: the easing every site uses (`$ease`), a breakpoint mixin (`below`), the text color at a share of its strength (`tint`), a scroll-driven entrance (`on-scroll`) and the entrance skip after an in-place switch (`skip-entrance`). The Sharadox library build, test and Next.js configurations put this package's `distribution` on the Sass load path, so:
+
+```scss
+@use "style-helper" as *;
+
+.title {
+  @include on-scroll(rise);
+  @include below(720px) {
+    font-size: 2rem;
+  }
+}
+```
+
+A site library forwards it from its own tokens (`@forward "style-helper";`), so its components keep one `@use "style/token" as *;`.
+
+## Install
+
+```sh
+pnpm add @sharadox/style-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/style-web-library.
+
+### `@sharadox/style-web-library/apply`
+
+- `styleApplyData(configuration: StyleConfiguration): StyleGroupData[]`: The configuration reduced to what `applyStyles` needs.
+- `applyStyles(groups: StyleGroupData[], only?: string, choice?: string): void`: Writes each group's option to `<html>` (`data-style-<group>` and `data-style-<group>-choice`), and CSS `color-scheme` for groups with schemes.
+- `interface StyleGroupData`: One group reduced to what `applyStyles` needs; plain data, so it can be embedded in the inline script.
+
+### `@sharadox/style-web-library/definition`
+
+- `SYSTEM_STYLE: "system"`: The choice that follows the device's light or dark setting.
+- `styleAttribute(group: string): string`: `<html>` attribute holding a group's option in use, for CSS: `[data-style-color="black"]`.
+- `styleChoiceAttribute(group: string): string`: `<html>` attribute holding a group's choice ("system" or an option), for switches.
+- `styleStorageKey(group: StyleGroup): string`: Where a group's manual choice is remembered.
+- `findOption(group: StyleGroup, name: string): StyleOption | undefined`: Finds an option of a group by name.
+- `findGroup(configuration: StyleConfiguration, name: string): StyleGroup | undefined`: Finds a group by name.
+- `defineStyles(configuration: Configuration): Configuration`: Checks a style configuration and returns it: groups and options are unique, defaults name real options, and "system" is only used by groups whose options have schemes and `systemDefaults`.
+- `resolveOption(group: StyleGroup, choice: string, systemScheme: ColorScheme | undefined): StyleOption`: The option shown for a choice: the chosen option, or for "system" (and unknown names, which fall back to the group's default) the option for the device's scheme.
+- `type ColorScheme = "dark" | "light"`: Whether a style is dark or light; the device's preference (`prefers-color-scheme`) is one of these.
+- `interface StyleOption`: One option of a style group, for example the color style "black" or the corner style "rounded".
+- `interface StyleGroup`: An independent style group: its own options, default, remembered choice and `<html>` attribute.
+- `interface StyleConfiguration`: Every style group of a site.
+
+### `@sharadox/style-web-library/style-choice`
+
+- `styleChoices(group: StyleGroup): StyleChoice[]`: The entries of a group's switch, in display order.
+- `interface StyleChoice`: One entry of a style switch: "system" or an option, with its scheme for icons.
+
+### `@sharadox/style-web-library/style-keeper`
+
+- `StyleKeeper(properties: StyleKeeperProperties): null`: Applies every group's remembered style again whenever it mounts, before the browser paints.
+- `interface StyleKeeperProperties`
+
+### `@sharadox/style-web-library/style-script`
+
+- `styleScript(configuration: StyleConfiguration): string`: The inline script: applies every group's remembered style before the first paint, then follows the device (for groups on "system") and other tabs while the page is open.
+- `StyleScript(properties: StyleScriptProperties): Element`: Put in `<head>` (and add `suppressHydrationWarning` to `<html>`): the CSS custom properties of every style, and the script that picks each group's style before the first paint, and `StyleKeeper`, which picks it again when a navigation replaces `<html>` (for example switching language).
+- `interface StyleScriptProperties`
+
+### `@sharadox/style-web-library/style-sheet`
+
+- `styleSheet(configuration: StyleConfiguration): string`: The CSS of every style group, from the configuration alone: each option under `:root[data-style-<group>="…"]`, plus each group's starting option on `:root` for the moment before the inline script runs (or when scripts are off).
+
+### `@sharadox/style-web-library/use-style`
+
+- `useStyle(configuration: StyleConfiguration, groupName: string): StyleState`: A style group's choice and the option in use, kept in sync with `<html>`; `choose` remembers a new choice (choosing the group's default forgets it).
+- `interface StyleState`
