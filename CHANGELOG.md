@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/style-web-library`, newest first.
 
+## 0.4.1
+
+Documentation from its JSDoc: documentation.json, llms.txt and a short README, written by documentation-generate; a shorter agent guide.
+
 ## 0.4.0
 
 StyleScript takes an optional nonce, put on its inline style sheet and script, for sites with a nonce-based Content-Security-Policy; without it the output is unchanged.
